@@ -30,6 +30,10 @@ public class MessagingObservability {
         increment("payment_risk_outbox_publish_total", "result", "failure", "event_type", eventType);
     }
 
+    public void recordOutboxCdcNotification(String result) {
+        increment("payment_risk_outbox_cdc_notifications_total", "result", result);
+    }
+
     public void recordConsumerProcessed(String consumerName, String eventType) {
         increment("payment_risk_consumer_events_total", "consumer", consumerName, "event_type", eventType, "result", "processed");
     }

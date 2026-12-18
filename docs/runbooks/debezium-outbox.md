@@ -70,6 +70,11 @@ Prerequisites: Docker Compose, curl, Java 25 and the project's existing dependen
   database status update is the same failure window as in the original polling relay.
   Existing `PUBLISHING` rows abandoned by crashed workers still require operational recovery;
   this change does not add a lease-reclamation mechanism.
+- A notification is best effort. If the listener cannot parse it, cannot claim the row, or waits
+  longer than 30 seconds, it logs a warning, increments
+  `payment_risk_outbox_cdc_notifications_total{result="failed"}` and moves on. It does not retry,
+  so one bad record cannot block the partition. The row stays `PENDING` and the scheduled relay
+  publishes it. A rising `failed` count means CDC no longer lowers latency: check the connector.
 - The publication is insert-only and limited to the outbox event ID. This avoids
   status-update feedback loops and prevents the CDC topic from carrying the payment payload.
   Keep connectors and their publication under infrastructure management; changing the publication
