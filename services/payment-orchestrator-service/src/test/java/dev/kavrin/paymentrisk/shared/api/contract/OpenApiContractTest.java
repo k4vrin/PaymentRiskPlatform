@@ -12,12 +12,8 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 @SpringBootTest(
         properties = {
                 "spring.autoconfigure.exclude="
-                        + "org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration,"
-                        + "org.springframework.boot.data.redis.autoconfigure.DataRedisReactiveAutoConfiguration,"
                         + "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration,"
-                        + "org.springframework.boot.amqp.autoconfigure.RabbitAutoConfiguration,"
-                        + "org.springframework.boot.security.autoconfigure.web.reactive.ReactiveWebSecurityAutoConfiguration,"
-                        + "org.springframework.boot.security.autoconfigure.actuate.web.reactive.ReactiveManagementWebSecurityAutoConfiguration"
+                        + "org.springframework.boot.amqp.autoconfigure.RabbitAutoConfiguration"
         }
 )
 @ActiveProfiles("test")

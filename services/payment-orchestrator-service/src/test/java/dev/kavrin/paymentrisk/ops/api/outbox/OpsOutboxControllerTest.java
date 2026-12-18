@@ -9,12 +9,16 @@ import dev.kavrin.paymentrisk.shared.api.correlation.CorrelationIdWebFilter;
 import dev.kavrin.paymentrisk.shared.api.correlation.CorrelationIds;
 import dev.kavrin.paymentrisk.shared.api.error.GlobalApiExceptionHandler;
 import org.junit.jupiter.api.BeforeEach;
+import dev.kavrin.paymentrisk.security.infrastructure.apikey.MerchantApiKeyAuthenticationFilter;
+import dev.kavrin.paymentrisk.shared.observability.metrics.ApiLatencyMetricsWebFilter;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.security.autoconfigure.web.reactive.ReactiveWebSecurityAutoConfiguration;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import reactor.core.publisher.Mono;
@@ -28,7 +32,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @WebFluxTest(
         controllers = OpsOutboxController.class,
-        excludeAutoConfiguration = ReactiveWebSecurityAutoConfiguration.class
+        excludeAutoConfiguration = ReactiveWebSecurityAutoConfiguration.class,
+        excludeFilters = @ComponentScan.Filter(
+                type = FilterType.ASSIGNABLE_TYPE,
+                classes = {MerchantApiKeyAuthenticationFilter.class, ApiLatencyMetricsWebFilter.class}
+        )
 )
 @Import({
         CorrelationIdWebFilter.class,

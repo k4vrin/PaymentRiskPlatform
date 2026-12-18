@@ -3,14 +3,24 @@ package dev.kavrin.paymentrisk.shared.api.contract;
 import dev.kavrin.paymentrisk.shared.api.correlation.CorrelationIdWebFilter;
 import dev.kavrin.paymentrisk.shared.api.correlation.CorrelationIds;
 import dev.kavrin.paymentrisk.shared.api.version.ApiPaths;
+import dev.kavrin.paymentrisk.security.infrastructure.apikey.MerchantApiKeyAuthenticationFilter;
+import dev.kavrin.paymentrisk.shared.observability.metrics.ApiLatencyMetricsWebFilter;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
-@WebFluxTest(controllers = ContractPingController.class)
+@WebFluxTest(
+        controllers = ContractPingController.class,
+        excludeFilters = @ComponentScan.Filter(
+                type = FilterType.ASSIGNABLE_TYPE,
+                classes = {MerchantApiKeyAuthenticationFilter.class, ApiLatencyMetricsWebFilter.class}
+        )
+)
 @Import(CorrelationIdWebFilter.class)
 @WithMockUser(roles = "SERVICE")
 public class ContractPingControllerTest {
