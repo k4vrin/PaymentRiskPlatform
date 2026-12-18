@@ -1,5 +1,6 @@
 package dev.kavrin.paymentrisk.shared.api.error;
 
+import dev.kavrin.paymentrisk.shared.observability.metrics.ApiLatencyMetricsWebFilter;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.security.autoconfigure.web.reactive.ReactiveWebSecurityAutoConfiguration;
@@ -15,10 +16,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 @WebFluxTest(
         controllers = TestErrorController.class,
         excludeAutoConfiguration = ReactiveWebSecurityAutoConfiguration.class,
-        excludeFilters = @ComponentScan.Filter(
-                type = FilterType.REGEX,
-                pattern = "dev\\.kavrin\\.paymentrisk\\.security\\..*"
-        )
+        excludeFilters = {
+                @ComponentScan.Filter(
+                        type = FilterType.REGEX,
+                        pattern = "dev\\.kavrin\\.paymentrisk\\.security\\..*"
+                ),
+                @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE,
+                        classes = ApiLatencyMetricsWebFilter.class)
+        }
 )
 @Import(GlobalApiExceptionHandler.class)
 class GlobalApiExceptionHandlerTest {

@@ -7,8 +7,6 @@ import org.springframework.test.context.ActiveProfiles;
 
 @SpringBootTest(properties = {
 		"spring.autoconfigure.exclude="
-				+ "org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration,"
-				+ "org.springframework.boot.data.redis.autoconfigure.DataRedisReactiveAutoConfiguration,"
 				+ "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration,"
 				+ "org.springframework.boot.amqp.autoconfigure.RabbitAutoConfiguration"
 })

@@ -18,12 +18,15 @@ import dev.kavrin.paymentrisk.shared.api.error.GlobalApiExceptionHandler;
 import dev.kavrin.paymentrisk.shared.api.error.ResourceNotFoundException;
 import dev.kavrin.paymentrisk.shared.api.version.ApiPaths;
 import org.junit.jupiter.api.BeforeEach;
+import dev.kavrin.paymentrisk.shared.observability.metrics.ApiLatencyMetricsWebFilter;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.security.autoconfigure.web.reactive.ReactiveWebSecurityAutoConfiguration;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -38,7 +41,13 @@ import static org.mockito.Mockito.*;
 
 @WebFluxTest(
         controllers = PaymentAuthorizationController.class,
-        excludeAutoConfiguration = ReactiveWebSecurityAutoConfiguration.class
+        excludeAutoConfiguration = ReactiveWebSecurityAutoConfiguration.class,
+        excludeFilters = {
+                @ComponentScan.Filter(type = FilterType.REGEX,
+                        pattern = "dev\\.kavrin\\.paymentrisk\\.security\\..*"),
+                @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE,
+                        classes = ApiLatencyMetricsWebFilter.class)
+        }
 )
 @Import({
         CorrelationIdWebFilter.class,

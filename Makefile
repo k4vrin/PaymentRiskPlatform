@@ -13,6 +13,9 @@ help:
 	@echo "Available commands:"
 	@echo "  make platform-up       Start local infrastructure"
 	@echo "  make platform-down     Stop local infrastructure"
+	@echo "  make cdc-up            Start optional Debezium Kafka Connect"
+	@echo "  make cdc-register      Register outbox CDC after Flyway migrations"
+	@echo "  make cdc-status        Inspect Debezium connector status"
 	@echo "  make platform-ps       Show local infrastructure containers"
 	@echo "  make platform-logs     Follow local infrastructure logs"
 	@echo "  make java-validate     Validate Spring Boot service"
@@ -36,7 +39,21 @@ platform-up:
 
 .PHONY: platform-down
 platform-down:
-	docker compose -f $(COMPOSE_FILE) down
+	docker compose -f $(COMPOSE_FILE) --profile cdc down
+
+.PHONY: cdc-up cdc-register cdc-status
+cdc-up:
+	docker compose -f $(COMPOSE_FILE) --profile cdc up -d postgres kafka connect
+
+cdc-register:
+	docker compose -f $(COMPOSE_FILE) exec -T postgres psql -v ON_ERROR_STOP=1 -U payment_risk -d payment_risk < platform/debezium/create-publication.sql
+	curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 2 http://127.0.0.1:8083/connector-plugins > /dev/null
+	curl --fail-with-body --silent --show-error -X PUT -H 'Content-Type: application/json' --data @platform/debezium/outbox-connector.json http://127.0.0.1:8083/connectors/payment-risk-outbox/config
+	@echo
+
+cdc-status:
+	curl --fail --silent --show-error http://127.0.0.1:8083/connectors/payment-risk-outbox/status
+	@echo
 
 .PHONY: platform-ps
 platform-ps:

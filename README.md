@@ -25,22 +25,18 @@ scripts/
 - Maven through the generated Spring Boot wrapper
 - Go 1.26.3
 - Docker and Docker Compose
-- Protocol Buffers compiler, `protoc`
+- Protocol Buffers compiler, `protoc` release 35.0
 - Go protobuf plugins:
-  - `protoc-gen-go`
-  - `protoc-gen-go-grpc`
+  - `protoc-gen-go` v1.36.11
+  - `protoc-gen-go-grpc` v1.6.2
 
-Install protobuf tooling on macOS with Homebrew:
-
-```bash
-brew install protobuf
-```
+Install the compiler from the [Protobuf v35.0 release](https://github.com/protocolbuffers/protobuf/releases/tag/v35.0) for your OS/architecture and place its `bin` directory on your `PATH`. The CI workflow uses the same release; avoid installing a different version via an unpinned package manager.
 
 Install the Go protobuf plugins:
 
 ```bash
-go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
-go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
+go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.11
+go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
 ```
 
 Make sure the Go install binary directory is on your shell path:
@@ -88,6 +84,14 @@ Local service ports:
 | RabbitMQ Management | `15672` | User `payment_risk`, password `payment_risk` |
 | Prometheus | `9090` | Metrics scraping |
 | Grafana | `3000` | User `admin`, password `admin` |
+
+### Optional Debezium CDC
+
+Debezium can trigger the existing outbox relay directly from committed PostgreSQL inserts.
+The scheduled relay remains as a fallback for existing pending rows and retries. Business event topics
+and envelopes do not change. Start the regular infrastructure and run Flyway migrations before
+registering the connector. See [the Debezium outbox runbook](docs/runbooks/debezium-outbox.md)
+for setup, verification and deployment considerations.
 
 ## Development Commands
 

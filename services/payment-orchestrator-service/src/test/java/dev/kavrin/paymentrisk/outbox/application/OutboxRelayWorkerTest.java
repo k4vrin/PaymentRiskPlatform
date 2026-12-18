@@ -69,6 +69,21 @@ class OutboxRelayWorkerTest {
     }
 
     @Test
+    void shouldClaimAndPublishOnlyTheNotifiedEvent() {
+        var properties = enabledProperties();
+        var claimer = new FakeClaimer(List.of(event("evt_other"), event("evt_cdc")));
+        var publisher = new FakePublisher();
+        var statusUpdater = new FakeStatusUpdater();
+        var worker = worker(properties, claimer, publisher, statusUpdater);
+
+        StepVerifier.create(worker.runForEvent("evt_cdc")).verifyComplete();
+        StepVerifier.create(worker.runForEvent("evt_missing")).verifyComplete();
+
+        assertThat(publisher.published).containsExactly("evt_cdc");
+        assertThat(statusUpdater.published).containsExactly("evt_cdc");
+    }
+
+    @Test
     void shouldReturnZeroForEmptyBatch() {
         var worker = new OutboxRelayWorker(
                 enabledProperties(),
@@ -142,6 +157,14 @@ class OutboxRelayWorkerTest {
 
         private FakeClaimer(List<OutboxEvent> events) {
             this.events = events;
+        }
+
+        @Override
+        public Mono<OutboxEvent> claimPendingEvent(String eventId, Instant now, String relayInstanceId) {
+            this.relayInstanceId = relayInstanceId;
+            return Flux.fromIterable(events)
+                    .filter(event -> event.eventId().equals(eventId))
+                    .next();
         }
 
         @Override

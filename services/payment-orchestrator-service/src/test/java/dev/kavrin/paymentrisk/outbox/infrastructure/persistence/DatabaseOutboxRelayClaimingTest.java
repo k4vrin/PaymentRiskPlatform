@@ -19,12 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(properties = {
         "spring.autoconfigure.exclude="
-                + "org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration,"
-                + "org.springframework.boot.data.redis.autoconfigure.DataRedisReactiveAutoConfiguration,"
                 + "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration,"
-                + "org.springframework.boot.amqp.autoconfigure.RabbitAutoConfiguration,"
-                + "org.springframework.boot.security.autoconfigure.web.reactive.ReactiveWebSecurityAutoConfiguration,"
-                + "org.springframework.boot.security.autoconfigure.actuate.web.reactive.ReactiveManagementWebSecurityAutoConfiguration"
+                + "org.springframework.boot.amqp.autoconfigure.RabbitAutoConfiguration"
 })
 @ActiveProfiles("test")
 @Import(TestPostgresConfiguration.class)
@@ -101,6 +97,22 @@ class DatabaseOutboxRelayClaimingTest {
                 .extracting("eventId")
                 .containsExactly("evt_once");
         assertThat(secondClaim).isEmpty();
+    }
+
+    @Test
+    void shouldClaimOnlyNotifiedPendingRowAndAvoidDoubleClaimWithPolling() {
+        insert(event("evt_cdc", "PENDING", NOW.minusSeconds(30), NOW, null, null));
+        insert(event("evt_other", "PENDING", NOW.minusSeconds(30), NOW, null, null));
+
+        var claimed = claimer.claimPendingEvent("evt_cdc", NOW, "cdc-relay").block();
+
+        assertThat(claimed).isNotNull();
+        assertThat(claimed.eventId()).isEqualTo("evt_cdc");
+        assertThat(claimer.claimPendingEvent("evt_cdc", NOW, "cdc-relay").block()).isNull();
+        assertThat(claimer.claimPendingEvent("evt_missing", NOW, "cdc-relay").block()).isNull();
+        assertThat(claimer.claimRelayCandidates(new OutboxRelayQuery(NOW, 10, true), "poller")
+                .collectList().block())
+                .extracting("eventId").containsExactly("evt_other");
     }
 
     @Test

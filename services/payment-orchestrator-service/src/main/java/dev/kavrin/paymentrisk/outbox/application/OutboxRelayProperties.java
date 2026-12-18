@@ -16,6 +16,14 @@ public class OutboxRelayProperties {
 
     private boolean enabled = false;
 
+    private boolean cdcEnabled = false;
+
+    @NotBlank
+    private String cdcTopic = "payment-risk-cdc.public.outbox_events";
+
+    @NotBlank
+    private String cdcConsumerGroup = "outbox-cdc-relay";
+
     @Min(1)
     @Max(500)
     private int batchSize = 50;

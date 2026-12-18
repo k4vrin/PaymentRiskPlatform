@@ -12,6 +12,11 @@ jobs:
       - uses: actions/checkout@v5
       - name: Validate Docker Compose config
         run: docker compose -f platform/compose.local.yaml config
+      - name: Validate optional CDC profile
+        run: docker compose -f platform/compose.local.yaml --profile cdc config
+      - name: Smoke test Debezium outbox CDC
+        timeout-minutes: 10
+        run: bash platform/debezium/smoke-test.sh
       - name: Build payment orchestrator image
         run: docker build -f services/payment-orchestrator-service/Dockerfile -t payment-risk/payment-orchestrator-service:ci .
       - name: Build risk scoring image
