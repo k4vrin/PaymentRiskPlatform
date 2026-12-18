@@ -104,6 +104,22 @@ class DatabaseOutboxRelayClaimingTest {
     }
 
     @Test
+    void shouldClaimOnlyNotifiedPendingRowAndAvoidDoubleClaimWithPolling() {
+        insert(event("evt_cdc", "PENDING", NOW.minusSeconds(30), NOW, null, null));
+        insert(event("evt_other", "PENDING", NOW.minusSeconds(30), NOW, null, null));
+
+        var claimed = claimer.claimPendingEvent("evt_cdc", NOW, "cdc-relay").block();
+
+        assertThat(claimed).isNotNull();
+        assertThat(claimed.eventId()).isEqualTo("evt_cdc");
+        assertThat(claimer.claimPendingEvent("evt_cdc", NOW, "cdc-relay").block()).isNull();
+        assertThat(claimer.claimPendingEvent("evt_missing", NOW, "cdc-relay").block()).isNull();
+        assertThat(claimer.claimRelayCandidates(new OutboxRelayQuery(NOW, 10, true), "poller")
+                .collectList().block())
+                .extracting("eventId").containsExactly("evt_other");
+    }
+
+    @Test
     void shouldMarkPublishedAndReleaseClaim() {
         insert(event("evt_published", "PUBLISHING", NOW.minusSeconds(30), NOW, NOW, "relay-1"));
 

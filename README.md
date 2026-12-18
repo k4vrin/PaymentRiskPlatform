@@ -89,6 +89,14 @@ Local service ports:
 | Prometheus | `9090` | Metrics scraping |
 | Grafana | `3000` | User `admin`, password `admin` |
 
+### Optional Debezium CDC
+
+Debezium can trigger the existing outbox relay directly from committed PostgreSQL inserts.
+The scheduled relay remains as a fallback for existing pending rows and retries. Business event topics
+and envelopes do not change. Start the regular infrastructure and run Flyway migrations before
+registering the connector. See [the Debezium outbox runbook](docs/runbooks/debezium-outbox.md)
+for setup, verification and deployment considerations.
+
 ## Development Commands
 
 Validate the Spring Boot service:

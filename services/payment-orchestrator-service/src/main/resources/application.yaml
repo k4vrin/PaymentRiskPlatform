@@ -50,9 +50,12 @@ payment-risk:
         expected-schema-version: "v1"
   outbox:
     relay:
-      enabled: false
+      enabled: ${PAYMENT_RISK_OUTBOX_RELAY_ENABLED:false}
+      cdc-enabled: ${PAYMENT_RISK_OUTBOX_RELAY_CDC_ENABLED:false}
+      cdc-topic: ${PAYMENT_RISK_OUTBOX_RELAY_CDC_TOPIC:payment-risk-cdc.public.outbox_events}
+      cdc-consumer-group: ${PAYMENT_RISK_OUTBOX_RELAY_CDC_CONSUMER_GROUP:outbox-cdc-relay}
       batch-size: 50
-      fixed-delay-millis: 5000
+      fixed-delay-millis: ${PAYMENT_RISK_OUTBOX_RELAY_FIXED_DELAY_MILLIS:5000}
       instance-id: ${HOSTNAME:payment-orchestrator-service}
       max-attempts: 5
       initial-backoff-millis: 1000
